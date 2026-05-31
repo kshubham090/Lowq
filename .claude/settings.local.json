@@ -2,7 +2,8 @@
   "permissions": {
     "allow": [
       "Bash(npx --yes typescript@5.6.3 tsc -p packages/agentic-core/tsconfig.json --noEmit)",
-      "Bash(echo \"exit: $?\")"
+      "Bash(echo \"exit: $?\")",
+      "Bash(git checkout *)"
     ]
   }
 }

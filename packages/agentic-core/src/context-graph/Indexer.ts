@@ -1,5 +1,12 @@
-import type { AgentAdapter } from "../agents/AgentAdapter.js";
 import type { GraphEngine, GraphEdge, GraphNode } from "./GraphEngine.js";
+
+/**
+ * Minimal embedding dependency. Satisfied by BundledEmbedder (the in-process model) — the
+ * context graph's embeddings are a separate concern from the chat agent.
+ */
+export interface Embedder {
+  embed(texts: string[], signal?: AbortSignal): Promise<number[][]>;
+}
 
 /**
  * Indexer — turns source files into graph nodes/edges + embeddings.
@@ -27,8 +34,12 @@ export interface ParsedFile {
   relations: { from: string; to: string; type: GraphEdge["type"] }[];
 }
 
-/** Implemented with web-tree-sitter; stubbed here. */
-export interface TreeSitterParser {
+/**
+ * A language parser that turns source into symbols + relations. TS/JS use the TypeScript
+ * compiler API (TypeScriptParser) for accuracy; other languages plug in via tree-sitter
+ * later behind this same interface.
+ */
+export interface SourceParser {
   parse(path: string, source: string): Promise<ParsedFile>;
 }
 
@@ -40,8 +51,8 @@ function nodeId(kind: string, path: string, name: string): string {
 export class Indexer {
   constructor(
     private readonly graph: GraphEngine,
-    private readonly parser: TreeSitterParser,
-    private readonly agent: AgentAdapter,
+    private readonly parser: SourceParser,
+    private readonly embedder: Embedder,
   ) {}
 
   /** Re-index a single file. Call from the file-watcher debounce. */
@@ -78,7 +89,7 @@ export class Indexer {
 
     // Batch embed through the user's own agent.
     if (toEmbed.length > 0) {
-      const vecs = await this.agent.embed(toEmbed.map((e) => e.text), signal);
+      const vecs = await this.embedder.embed(toEmbed.map((e) => e.text), signal);
       await Promise.all(toEmbed.map((e, i) => this.graph.setEmbedding(e.id, vecs[i]!)));
     }
   }

@@ -1,5 +1,5 @@
-import type { AgentAdapter } from "../agents/AgentAdapter.js";
 import type { GraphEngine, GraphNode } from "./GraphEngine.js";
+import type { Embedder } from "./Indexer.js";
 
 /**
  * Retriever — hybrid context retrieval (ARCHITECTURE.md §3).
@@ -40,7 +40,7 @@ export interface ContextRetriever {
 export class Retriever implements ContextRetriever {
   constructor(
     private readonly graph: GraphEngine,
-    private readonly agent: AgentAdapter,
+    private readonly embedder: Embedder,
   ) {}
 
   async retrieve(query: string, opts: RetrievalOptions = {}): Promise<RankedContext[]> {
@@ -48,7 +48,7 @@ export class Retriever implements ContextRetriever {
     const maxHops = opts.maxHops ?? 2;
     const limit = opts.limit ?? 24;
 
-    const [queryVec] = await this.agent.embed([query]);
+    const [queryVec] = await this.embedder.embed([query]);
     const seeds = await this.graph.vectorSearch(queryVec!, topK);
     const seedScore = new Map(seeds.map((s) => [s.id, 1 - s.distance]));
 

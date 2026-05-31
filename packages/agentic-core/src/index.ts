@@ -16,6 +16,9 @@ export * from "./agents/detect.js";
 
 // The brain: context graph memory.
 export * from "./context-graph/GraphEngine.js";
+export * from "./context-graph/PgliteDriver.js";
+export * from "./context-graph/BundledEmbedder.js";
+export * from "./context-graph/TypeScriptParser.js";
 export * from "./context-graph/Indexer.js";
 export * from "./context-graph/Retriever.js";
 
