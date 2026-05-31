@@ -10,6 +10,9 @@
 
 // Cross-cutting: bring-your-own agent. All AI flows through here.
 export * from "./agents/AgentAdapter.js";
+// Auto-detected CLI coding agents (Claude Code / Codex) — no API key.
+export * from "./agents/CliCodingAgent.js";
+export * from "./agents/detect.js";
 
 // The brain: context graph memory.
 export * from "./context-graph/GraphEngine.js";

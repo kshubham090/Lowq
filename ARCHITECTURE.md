@@ -31,13 +31,13 @@ VS Code shell  +  Agentic Core layer  =  Lowq
 └───────────────┬──────────────────────────────────────────────────────┘
                 │ IPC
 ┌───────────────▼──────────────────────────────────────────────────────┐
-│                      AGENTIC CORE (Node main process)                   │
-│                                                                         │
-│  ┌──────────────┐  ┌──────────────────┐  ┌─────────────────────────┐  │
-│  │ Agent         │  │ Context Graph     │  │ Tool / Capability Bus   │  │
-│  │ Orchestrator  │◄─┤ Engine (the brain)│◄─┤ (terminal, git, FS, db) │  │
+│                      AGENTIC CORE (Node main process)                │
+│                                                                      │
+│  ┌──────────────┐  ┌──────────────────┐  ┌─────────────────────────┐ │
+│  │ Agent        │  │ Context Graph    │  │ Tool / Capability Bus   │ │
+│  │ Orchestrator │◄─┤Engine (the brain)│◄─┤ (terminal, git, FS, db) │ │
 │  └──────┬───────┘  └────────┬─────────┘  └───────────┬─────────────┘  │
-│         │                   │                         │                │
+│         │                   │                        │                │
 │  ┌──────▼───────┐  ┌────────▼─────────┐  ┌───────────▼─────────────┐  │
 │  │ BYO-Agent     │  │ Indexer Pipeline  │  │ Skills/Extension Host   │  │
 │  │ Adapter Layer │  │ (tree-sitter+embed)│  │ (VSIX + Skill registry)│  │
@@ -124,12 +124,25 @@ Destructive ops (`push --force`, `reset --hard`) always require explicit confirm
   A registry service ranks by **daily install/usage telemetry** ("top skills today"), is
   fully searchable, and lets anyone publish. This is the community moat.
 
-### Cross-cutting — Bring-Your-Own-Agent
-Every AI call routes through the **AgentAdapter** interface (`complete`, `stream`, `tools`,
-`embed`). Adapters ship for Claude (Agent SDK), OpenAI, and local models (Ollama). The IDE
-holds **no** model of its own. Completion, search, error-explain, and chat all flow through
-this single path — so "every AI usage is done by the user's own agent" is enforced
-*architecturally*, not by policy.
+### Cross-cutting — Bring-Your-Own-Agent (auto-detected, no API key)
+Every AI call routes through the **AgentAdapter** interface (`complete`, `stream`, `embed`).
+
+**Lowq holds no model and asks for no API key.** At startup it auto-detects the coding-agent
+CLI the user already has installed and signed in — **Claude Code** (`claude`) or **Codex**
+(`codex`) — and drives it through their existing subscription. If the binary is on PATH, it
+just works; the only time we say anything is when *nothing* is installed (a one-time nudge to
+install one, never a blocker).
+
+These CLIs are themselves agents with their own tool loops (terminal, fs, git), so from
+Lowq's side they behave as a single-shot `complete()`: Lowq folds retrieved context-graph
+results into the prompt and the agent does the work in the project directory. Lowq's own
+Capability Bus tools are therefore *optional* when a CLI agent is active.
+
+Completion, search, error-explain, and chat all flow through this one path — so "every AI
+usage is done by the user's own agent" is enforced *architecturally*, not by policy.
+
+> Embeddings: the coding-agent CLIs don't expose an embeddings endpoint, so the context
+> graph uses a **bundled local embedder** (e.g. via Ollama) — also key-free and offline.
 
 ---
 
@@ -140,23 +153,23 @@ this single path — so "every AI usage is done by the user's own agent" is enfo
         │
         ▼
  ┌─────────────────┐
- │ Orchestrator     │  decompose task → pick tools
+ │ Orchestrator    │  decompose task → pick tools
  └────────┬────────┘
           ▼
  ┌─────────────────┐    hybrid: vector + k-hop graph traversal
- │ Context Retrieval│◄── Context Graph + pgvector
+ │Context Retrieval│◄── Context Graph + pgvector
  └────────┬────────┘
           ▼
  ┌─────────────────┐
- │ BYO Agent (LLM)  │  reason → emit tool calls
+ │ BYO Agent (LLM) │  reason → emit tool calls
  └────────┬────────┘
           ▼
  ┌─────────────────┐    terminal · git · fs · local-db · skills
- │ Capability Bus   │  → permission gate → execute → stream
+ │ Capability Bus  │  → permission gate → execute → stream
  └────────┬────────┘
           ▼
  ┌─────────────────┐
- │ Apply + Verify   │  edits → LSP diagnostics → tests → graph re-index
+ │ Apply + Verify  │  edits → LSP diagnostics → tests → graph re-index
  └────────┬────────┘
           ▼
    Memory write-back  (decisions, summaries → persistent agent memory)

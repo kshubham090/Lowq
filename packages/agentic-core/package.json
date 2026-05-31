@@ -8,10 +8,8 @@
   "scripts": {
     "build": "tsc -b",
     "clean": "tsc -b --clean",
-    "chat": "tsx src/cli/chat.ts"
-  },
-  "dependencies": {
-    "@anthropic-ai/sdk": "^0.32.1"
+    "chat": "tsx src/cli/chat.ts",
+    "doctor": "tsx src/cli/doctor.ts"
   },
   "devDependencies": {
     "@types/node": "^22.10.2",
