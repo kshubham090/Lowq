@@ -1,0 +1,28 @@
+/**
+ * @lowq/agentic-core
+ *
+ * The Agentic Core is the layer Lowq adds on top of its Code-OSS fork. The fork's
+ * Electron main process consumes this package over IPC.
+ *
+ * Wiring order (see ARCHITECTURE.md §3):
+ *   AgentAdapter  →  Orchestrator  →  ContextRetriever  →  CapabilityBus  →  Memory
+ */
+
+// Cross-cutting: bring-your-own agent. All AI flows through here.
+export * from "./agents/AgentAdapter.js";
+
+// The brain: context graph memory.
+export * from "./context-graph/GraphEngine.js";
+export * from "./context-graph/Indexer.js";
+export * from "./context-graph/Retriever.js";
+
+// Action: permissioned tools.
+export * from "./capabilities/CapabilityBus.js";
+
+// Coordination.
+export * from "./orchestrator/Orchestrator.js";
+
+// Persistence + features.
+export * from "./memory/MemoryStore.js";
+export * from "./data-plane/LocalDataPlane.js";
+export * from "./skills/SkillRegistry.js";

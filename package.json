@@ -1,0 +1,15 @@
+{
+  "name": "lowq",
+  "version": "0.0.1",
+  "private": true,
+  "description": "An AI-agentic-first IDE — a Code-OSS fork with an Agentic Core.",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "tsc -b",
+    "clean": "tsc -b --clean"
+  },
+  "license": "MIT"
+}

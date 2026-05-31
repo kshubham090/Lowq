@@ -1,0 +1,22 @@
+{
+  "name": "@lowq/agentic-core",
+  "version": "0.0.1",
+  "description": "The Agentic Core: BYO-agent runtime, context graph, capability bus, local data plane, and skills.",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -b",
+    "clean": "tsc -b --clean",
+    "chat": "tsx src/cli/chat.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.32.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "tsx": "^4.19.2",
+    "typescript": "^5.6.3"
+  },
+  "license": "MIT"
+}
