@@ -206,7 +206,8 @@ agent gets smarter about *this* project over time.
 | Layer | Choice | Why |
 |-------|--------|-----|
 | Editor shell | Code-OSS fork (Electron + TS) | Inherit editor, LSP, DAP, terminal, ext host |
-| Parsing | tree-sitter | Fast, incremental, multi-language |
+| Parsing | TS compiler API (TS/JS) + tree-sitter (other langs) | Accurate AST for the primary language |
+| Embeddings | transformers.js all-MiniLM-L6-v2 (384d), in-process | Key-free, offline, no Ollama |
 | Graph + vectors | Postgres + pgvector (PGlite) | One engine for brain DB *and* data plane |
 | Agent runtime | Auto-detected CLI agents (Claude Code / Codex) | BYO-agent, user's own sub, no key |
 | Agent ↔ context | Model Context Protocol (MCP) | Auto-context + monetizable server marketplace |
@@ -248,7 +249,7 @@ Lowq/
 |-------|------|--------|
 | **0** | Fork & rebrand Code-OSS, strip telemetry, set up release/signing | We can ship a desktop app |
 | **1** | BYO-Agent adapter + chat panel (one provider, file context) | The AI path works |
-| **2** | Context Graph + **context-graph MCP server** auto-wired into the agent | The core differentiator + auto-context |
+| **2** ✅ | Context Graph (PGlite + pgvector, TS parser, in-process embeddings, hybrid retrieval) + **context-graph MCP server** over the MCP SDK | The core differentiator + auto-context |
 | **3** | Capability Bus: terminal / git / fs as permissioned tools | Agent can *act* |
 | **4** | Local Supabase: embedded Postgres + Studio panel + compatible API | Zero-config backend |
 | **5** | Skills **& MCP marketplaces**: registry, daily ranking, search, publish, **payments/payouts** | Community moat + revenue |

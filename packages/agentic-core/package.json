@@ -9,7 +9,13 @@
     "build": "tsc -b",
     "clean": "tsc -b --clean",
     "chat": "tsx src/cli/chat.ts",
-    "doctor": "tsx src/cli/doctor.ts"
+    "doctor": "tsx src/cli/doctor.ts",
+    "index": "tsx src/cli/index-project.ts"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.2.17",
+    "@huggingface/transformers": "^3.3.3",
+    "@modelcontextprotocol/sdk": "^1.0.4"
   },
   "devDependencies": {
     "@types/node": "^22.10.2",

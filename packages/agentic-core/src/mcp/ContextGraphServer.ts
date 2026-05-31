@@ -1,3 +1,10 @@
+import { Server } from "@modelcontextprotocol/sdk/server/index.js";
+import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import {
+  CallToolRequestSchema,
+  ListToolsRequestSchema,
+} from "@modelcontextprotocol/sdk/types.js";
+import type { Transport } from "@modelcontextprotocol/sdk/shared/transport.js";
 import type { GraphEngine } from "../context-graph/GraphEngine.js";
 import type { ContextRetriever } from "../context-graph/Retriever.js";
 
@@ -103,10 +110,31 @@ export class ContextGraphMcpServer implements McpServer {
     }
   }
 
-  async start(): Promise<void> {
-    // Phase 2: new Server(...).connect(new StdioServerTransport()), routing list/call here.
-    throw new Error(
-      "ContextGraphMcpServer.start not implemented (Phase 2): wire @modelcontextprotocol/sdk stdio transport",
+  /** Build the MCP server with our tool handlers wired in (no transport attached yet). */
+  buildServer(): Server {
+    const server = new Server(
+      { name: this.name, version: "0.1.0" },
+      { capabilities: { tools: {} } },
     );
+
+    server.setRequestHandler(ListToolsRequestSchema, async () => ({
+      tools: this.listTools().map((t) => ({
+        name: t.name,
+        description: t.description,
+        inputSchema: t.inputSchema,
+      })),
+    }));
+
+    server.setRequestHandler(CallToolRequestSchema, async (req) => {
+      const result = await this.callTool(req.params.name, req.params.arguments ?? {});
+      return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    });
+
+    return server;
+  }
+
+  /** Serve over a transport — stdio by default (this is `lowq mcp context-graph`). */
+  async start(transport: Transport = new StdioServerTransport()): Promise<void> {
+    await this.buildServer().connect(transport);
   }
 }

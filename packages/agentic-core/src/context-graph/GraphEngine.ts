@@ -69,7 +69,7 @@ export class GraphEngine {
 
   async setEmbedding(nodeId: string, vec: number[]): Promise<void> {
     await this.db.query(
-      `INSERT INTO embedding (node_id, vec) VALUES ($1, $2)
+      `INSERT INTO embedding (node_id, vec) VALUES ($1, $2::vector)
        ON CONFLICT (node_id) DO UPDATE SET vec = EXCLUDED.vec`,
       [nodeId, JSON.stringify(vec)],
     );
@@ -83,8 +83,8 @@ export class GraphEngine {
   /** Top-k nearest nodes by cosine distance. */
   async vectorSearch(queryVec: number[], k: number): Promise<{ id: string; distance: number }[]> {
     return this.db.query<{ id: string; distance: number }>(
-      `SELECT node_id AS id, vec <=> $1 AS distance
-       FROM embedding ORDER BY vec <=> $1 LIMIT $2`,
+      `SELECT node_id AS id, vec <=> $1::vector AS distance
+       FROM embedding ORDER BY vec <=> $1::vector LIMIT $2`,
       [JSON.stringify(queryVec), k],
     );
   }

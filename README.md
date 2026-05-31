@@ -17,14 +17,21 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for the full design.
 
 ## Status
 
-Phase 0/1 scaffold. The `packages/agentic-core` workspace contains the typed skeleton of the
-Agentic Core. The Code-OSS fork is added separately in Phase 0.
+**Phase 2 complete** — the context graph is real and working:
+- PGlite (embedded Postgres) + pgvector as the in-process Brain DB
+- TypeScript compiler API parses TS/JS into a typed node/edge graph
+- In-process embeddings (transformers.js all-MiniLM-L6-v2, 384d) — key-free, offline
+- Hybrid retrieval (vector similarity + k-hop graph traversal)
+- The graph is served to the coding agent as an MCP server over the MCP SDK
 
-## Getting started (scaffold)
+## Getting started
 
 ```bash
 npm install
-npm run build --workspace=@lowq/agentic-core
+
+# from packages/agentic-core:
+npm run doctor                       # show which coding agent was auto-detected
+npm run index ./src "auth and login" # index a folder, run a semantic search
 ```
 
 ## Layout
