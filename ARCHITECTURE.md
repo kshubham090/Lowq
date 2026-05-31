@@ -124,6 +124,26 @@ Destructive ops (`push --force`, `reset --hard`) always require explicit confirm
   A registry service ranks by **daily install/usage telemetry** ("top skills today"), is
   fully searchable, and lets anyone publish. This is the community moat.
 
+### Pillar 8 — MCP servers: auto-context + a monetizable marketplace
+Two halves, one mechanism (the Model Context Protocol):
+
+**Auto-context (the agent knows the project for free).** Lowq runs the context graph as a
+local **MCP server** (`lowq-context`, tools `context_search` / `context_neighbors`) and
+auto-wires it into the agent's `.mcp.json` on project open. The agent then *pulls* relevant
+project context on demand instead of us stuffing prompts — cheaper, always fresh, and the
+agent decides what it needs. **The user does nothing.**
+
+**MCP Marketplace (a revenue line).** A searchable, daily-ranked registry of MCP servers:
+- **Pick up** servers with one click — Lowq installs them into the active agent via the
+  same `.mcp.json` wiring.
+- **Build** your own from a template/SDK.
+- **Monetize** — list as `free`, `one_time`, `subscription`, or `usage`-priced. Lowq
+  processes payment, retains a **20% platform fee** (`PLATFORM_FEE_BPS`), and pays out the
+  rest to the publisher. Discovery → installs → usage telemetry → revenue.
+
+> Same monetization model applies to the Skills marketplace (Pillar 7). MCP servers and
+> skills are the two community-built, revenue-sharing surfaces.
+
 ### Cross-cutting — Bring-Your-Own-Agent (auto-detected, no API key)
 Every AI call routes through the **AgentAdapter** interface (`complete`, `stream`, `embed`).
 
@@ -134,8 +154,9 @@ just works; the only time we say anything is when *nothing* is installed (a one-
 install one, never a blocker).
 
 These CLIs are themselves agents with their own tool loops (terminal, fs, git), so from
-Lowq's side they behave as a single-shot `complete()`: Lowq folds retrieved context-graph
-results into the prompt and the agent does the work in the project directory. Lowq's own
+Lowq's side they behave as a single-shot `complete()`. Rather than stuff context into the
+prompt, Lowq exposes the context graph to them as an **MCP server** (Pillar 8) and auto-wires
+it — so the agent gains project context automatically and queries it on demand. Lowq's own
 Capability Bus tools are therefore *optional* when a CLI agent is active.
 
 Completion, search, error-explain, and chat all flow through this one path — so "every AI
@@ -187,8 +208,9 @@ agent gets smarter about *this* project over time.
 | Editor shell | Code-OSS fork (Electron + TS) | Inherit editor, LSP, DAP, terminal, ext host |
 | Parsing | tree-sitter | Fast, incremental, multi-language |
 | Graph + vectors | Postgres + pgvector (PGlite) | One engine for brain DB *and* data plane |
-| Agent runtime | Claude Agent SDK + provider adapters | BYO-agent, native tool-use |
-| Ext / skill registry | Open VSX + custom Skill registry | Legal ext ecosystem + our moat |
+| Agent runtime | Auto-detected CLI agents (Claude Code / Codex) | BYO-agent, user's own sub, no key |
+| Agent ↔ context | Model Context Protocol (MCP) | Auto-context + monetizable server marketplace |
+| Ext / skill / MCP registry | Open VSX + custom Skill & MCP registries | Legal ext ecosystem + revenue-sharing moat |
 | Local backend | PGlite + PostgREST + auth/storage emulators | Supabase-compatible, zero-config |
 
 ---
@@ -204,13 +226,15 @@ Lowq/
 └── packages/
     └── agentic-core/          ← the layer we add on top of the Code-OSS fork
         └── src/
-            ├── agents/        ← BYO AgentAdapter interface + adapters
+            ├── agents/        ← AgentAdapter + auto-detected CLI agents (Claude Code/Codex)
             ├── orchestrator/  ← task decomposition + tool selection
             ├── context-graph/ ← indexer, graph engine, retriever, schema
+            ├── mcp/           ← context-graph MCP server + manager + monetizable registry
             ├── capabilities/  ← terminal / git / fs tools + permissioned bus
             ├── data-plane/    ← Local Supabase (PGlite) wrapper
             ├── skills/        ← skill registry client
-            └── memory/        ← persistent agent memory
+            ├── memory/        ← persistent agent memory
+            └── cli/           ← chat + doctor harnesses
 ```
 
 > The Code-OSS fork itself is a separate large checkout added in **Phase 0**; `agentic-core`
@@ -224,14 +248,32 @@ Lowq/
 |-------|------|--------|
 | **0** | Fork & rebrand Code-OSS, strip telemetry, set up release/signing | We can ship a desktop app |
 | **1** | BYO-Agent adapter + chat panel (one provider, file context) | The AI path works |
-| **2** | Context Graph: tree-sitter → Postgres + pgvector → hybrid retrieval | The core differentiator |
+| **2** | Context Graph + **context-graph MCP server** auto-wired into the agent | The core differentiator + auto-context |
 | **3** | Capability Bus: terminal / git / fs as permissioned tools | Agent can *act* |
 | **4** | Local Supabase: embedded Postgres + Studio panel + compatible API | Zero-config backend |
-| **5** | Skills marketplace: registry, daily ranking, search, publish | Community moat |
+| **5** | Skills **& MCP marketplaces**: registry, daily ranking, search, publish, **payments/payouts** | Community moat + revenue |
 | **6** | Polish: startup briefing, default lint profile, multi-LSP curation | Production feel |
 
 Each phase is independently shippable and demoable — never more than ~6 weeks from something
 users can touch.
+
+---
+
+## 7. Business model (how Lowq makes money)
+
+The IDE is free and BYO-agent (no model cost to us — the user's own sub pays for inference).
+Revenue comes from the marketplaces and hosted convenience:
+
+| Stream | What | Take |
+|--------|------|------|
+| **MCP marketplace** | Paid MCP servers (one-time / subscription / usage) | **20% platform fee**, 80% to publisher |
+| **Skills marketplace** | Paid agentic skills | Same 20 / 80 split |
+| **Hosted data plane** | One-click promote Local Supabase → managed hosting | Subscription / usage |
+| **Teams** | Shared context graph, SSO, audit, private registries | Per-seat |
+
+The flywheel: free IDE → large install base → publishers list paid MCP servers & skills →
+20% of every sale → that revenue funds curation and discovery → more publishers. The
+`computePayout()` helper in `mcp/McpRegistry.ts` encodes the split.
 
 ---
 

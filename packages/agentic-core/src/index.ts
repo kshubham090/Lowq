@@ -25,6 +25,11 @@ export * from "./capabilities/CapabilityBus.js";
 // Coordination.
 export * from "./orchestrator/Orchestrator.js";
 
+// MCP: context-graph auto-context + the monetizable MCP marketplace.
+export * from "./mcp/ContextGraphServer.js";
+export * from "./mcp/McpManager.js";
+export * from "./mcp/McpRegistry.js";
+
 // Persistence + features.
 export * from "./memory/MemoryStore.js";
 export * from "./data-plane/LocalDataPlane.js";
