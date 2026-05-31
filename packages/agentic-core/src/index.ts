@@ -22,8 +22,9 @@ export * from "./context-graph/TypeScriptParser.js";
 export * from "./context-graph/Indexer.js";
 export * from "./context-graph/Retriever.js";
 
-// Action: permissioned tools.
+// Action: permissioned tools (terminal / git / fs).
 export * from "./capabilities/CapabilityBus.js";
+export * from "./capabilities/tools.js";
 
 // Coordination.
 export * from "./orchestrator/Orchestrator.js";

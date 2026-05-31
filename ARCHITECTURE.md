@@ -250,7 +250,7 @@ Lowq/
 | **0** | Fork & rebrand Code-OSS, strip telemetry, set up release/signing | We can ship a desktop app |
 | **1** | BYO-Agent adapter + chat panel (one provider, file context) | The AI path works |
 | **2** ✅ | Context Graph (PGlite + pgvector, TS parser, in-process embeddings, hybrid retrieval) + **context-graph MCP server** over the MCP SDK | The core differentiator + auto-context |
-| **3** | Capability Bus: terminal / git / fs as permissioned tools | Agent can *act* |
+| **3** ✅ | Capability Bus: terminal / git / fs as real permissioned tools, risk-gated (safe / mutating / destructive) | Agent can *act* |
 | **4** | Local Supabase: embedded Postgres + Studio panel + compatible API | Zero-config backend |
 | **5** | Skills **& MCP marketplaces**: registry, daily ranking, search, publish, **payments/payouts** | Community moat + revenue |
 | **6** | Polish: startup briefing, default lint profile, multi-LSP curation | Production feel |
